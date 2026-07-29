@@ -1,10 +1,10 @@
 These scripts were used in the analyzes for BCX3.
 
-Identification and classification of lead (sentinel) variants.
+## Identification and classification of lead (sentinel) variants.
 
   BCX3_identify_leads_unconditioned_HGB.sh and BCX3_identify_leads_conditioned_HGB.sh
 
-    Code to identify sentinels in the unconditioned and conditioned association results of HGB.  Replace keyword HGB to run for the other phenotypes.
+  - Code to identify sentinels in the unconditioned and conditioned association results of HGB.  Replace keyword HGB to run for the other phenotypes.
 
   BCX3_classify_leads.rb
 
