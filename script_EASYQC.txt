@@ -1,0 +1,98 @@
+## EASYQC Scripting interface:
+START EASYQC
+
+### commented out for decode_wgs
+STRSPLITCOL --colSplit SNP
+--strSplit hr
+--numSplitIdx 2
+--colOut SNP
+
+ADDCOL --rcdAddCol 10^(-LOG10P) --colOut PVAL
+
+####################
+## 1. Sanity checks:
+
+CLEAN --rcdClean is.na(EFFECT_ALLELE)&is.na(OTHER_ALLELE) --strCleanName numDrop_Missing_Alleles
+CLEAN --rcdClean is.na(PVAL) --strCleanName numDrop_Missing_P
+CLEAN --rcdClean is.na(BETA) --strCleanName numDrop_Missing_BETA
+CLEAN --rcdClean is.na(SE) --strCleanName numDrop_Missing_SE
+CLEAN --rcdClean is.na(EAF) --strCleanName numDrop_Missing_EAF
+CLEAN --rcdClean is.na(N) --strCleanName numDrop_Missing_N
+
+CLEAN --rcdClean PVAL<0|PVAL>1 --strCleanName numDrop_invalid_PVAL
+CLEAN --rcdClean SE<=0|SE==Inf|SE>=100 --strCleanName numDrop_invalid_SE
+CLEAN --rcdClean abs(BETA)>=100 --strCleanName numDrop_invalid_BETA
+CLEAN --rcdClean EAF<0|EAF>1 --strCleanName numDrop_invalid_EAF
+
+## This is important for data reduction, because some studies report an unnecessary large number of significant digits
+EDITCOL --rcdEditCol signif(EAF,8) --colEdit EAF  
+EDITCOL --rcdEditCol signif(BETA,8) --colEdit BETA
+EDITCOL --rcdEditCol signif(SE,8) --colEdit SE
+EDITCOL --rcdEditCol signif(PVAL,8) --colEdit PVAL
+
+####################
+## 2. Prepare files for filtering and apply minimum thresholds:
+
+## Exclude monomorphic SNPs:
+CLEAN --rcdClean (EAF==0)|(EAF==1) --strCleanName numDrop_Monomorph
+
+## Create column with minor allele count:
+ADDCOL --rcdAddCol signif(2*pmin(EAF,1-EAF)*N,4) --colOut MAC
+
+####################
+## 3. Harmonization of allele coding (I/D)
+## The aim of this step is to compile uniform allele codes A/C/G/T or I/D from different versions of given alleles
+
+####################
+## 4.Filter duplicate SNPs
+## This will count duplicates and throw out the SNP with the lower sample size:
+
+CLEANDUPLICATES --colInMarker SNP
+                                --strMode samplesize
+                                --colN N
+
+####################
+## 5. AF Checks
+
+MERGE               --colInMarker SNP
+                --fileRef /vf/users/NHLBI_UKBB/BCX3/QC/TOPMed.frz8.AF.txt.gz
+        --strSeparator TAB
+                --acolIn SNP;ALT;REF;ALT_FREQS
+                --acolInClasses character;character;character;numeric
+                --strRefSuffix .ref
+                --colRefMarker SNP
+        --blnInAll 1             
+        --blnWriteNotInRef 1
+
+ADJUSTALLELES           --colInA1 EFFECT_ALLELE
+                                --colInA2 OTHER_ALLELE
+               --colInFreq EAF
+                                --colInBeta BETA
+                                --colRefA1 ALT.ref
+                                --colRefA2 REF.ref
+
+## All mismatches will be removed (e.g. A/T in input, A/C in reference)                 
+
+AFCHECK --colInFreq EAF
+                --colRefFreq ALT_FREQS.ref
+                --numLimOutlier 0.2
+                --blnPlotAll 0
+
+## blnPlotAll 0 causes that only outlying SNPs with |Freq-Freq.ref|>0.2 will be plotted (way less computational time)
+
+####################
+## 6. Rearrange columns and Write CLEANED output
+
+GETCOLS --acolOut SNP;EFFECT_ALLELE;OTHER_ALLELE;EAF;BETA;SE;PVAL;N;MAC
+
+WRITE --strPrefix CLEANED.
+                                --strMissing .
+                                --strMode gz
+
+####################
+## 7. SE-N info
+
+CALCULATE --rcdCalc median(SE,na.rm=T) --strCalcName SE_median
+CALCULATE --rcdCalc median(1/sqrt(2*EAF*(1-EAF)), na.rm=T) --strCalcName c_trait_transf
+
+STOP EASYQC

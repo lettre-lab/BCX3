@@ -1,0 +1,21 @@
+SEPARATOR TAB
+SCHEME   STDERR
+AVERAGEFREQ ON
+MINMAXFREQ ON
+MARKER   SNP
+ALLELE   EFFECT_ALLELE OTHER_ALLELE
+FREQ     EAF
+WEIGHT   N
+EFFECT   BETA
+STDERR   SE
+PVAL     PVAL
+
+PROCESS /vf/users/NHLBI_UKBB/BCX3/BCX3.summary.stats/unconditional/UKBB/CLEANED.p30000_full_output_v2.gz
+PROCESS /vf/users/NHLBI_UKBB/BCX3/BCX3.summary.stats/unconditional/AoU/CLEANED.AoU_uncond_WBC.regenie.gz
+PROCESS /vf/users/NHLBI_UKBB/BCX3/BCX3.summary.stats/unconditional/TOPMed/CLEANED.final_WBC.results.gz
+PROCESS /vf/users/NHLBI_UKBB/BCX3/BCX3.summary.stats/unconditional/deCODE/CLEANED.White_blood_cell_leukocyte_count_wGt1.gz
+PROCESS /vf/users/NHLBI_UKBB/BCX3/BCX3.summary.stats/unconditional/TMM/CLEANED.TMM_WBC_EAS.TMM_WBC_EAS_120824_TO.gz
+
+OUTFILE BCX3_WBC_uncond_meta_FE_041125 .tbl
+
+ANALYZE HETEROGENEITY
